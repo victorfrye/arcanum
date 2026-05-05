@@ -13,12 +13,13 @@ var db = builder.AddPostgres("arcanum-db")
 var dataLoader = builder.AddProject<Projects.DataLoader>("data-loader")
     .WithReference(db)
     .WaitFor(db)
-    .PublishAsDockerFile();
+    .PublishAsDockerFile(b => b.WithDockerfile("../..", "./src/DataLoader/Dockerfile"));
 
 builder.AddProject<Projects.TomeApi>("tome-api")
     .WithReference(db)
     .WaitForCompletion(dataLoader)
-    .WithHttpHealthCheck("/alive");
+    .WithHttpHealthCheck("/alive")
+    .PublishAsDockerFile(b => b.WithDockerfile("../..", "./src/TomeApi/Dockerfile"));
 
 // Demo #2: Custom dashboard command using IInteractionService to add a new EF Core migration
 dataLoader.WithCommand(
