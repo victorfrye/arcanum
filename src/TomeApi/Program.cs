@@ -21,5 +21,3 @@ if (app.Environment.IsDevelopment())
 app.MapTomesEndpoints();
 
 await app.RunAsync();
-
-public partial class Program { }
