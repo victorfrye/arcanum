@@ -1,6 +1,4 @@
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
-
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0-noble AS builder
 WORKDIR /source
 
 COPY Directory.Packages.props .
@@ -20,7 +18,7 @@ COPY src/ src/
 
 RUN dotnet build src/DataLoader/DataLoader.csproj -c Release --no-restore
 
-FROM build AS publish
+FROM builder AS publisher
 WORKDIR /source
 
 RUN dotnet ef migrations bundle \
@@ -31,10 +29,10 @@ RUN dotnet ef migrations bundle \
     --startup-project src/DataLoader \
     --context TomesDbContext
 
-FROM base AS run
+FROM mcr.microsoft.com/dotnet/runtime:10.0-noble-chiseled-extra AS runner
 WORKDIR /app
 
-COPY --chmod=755 --from=publish /source/efbundle .
-COPY --from=publish /source/src/DataLoader/appsettings.json .
+COPY --chmod=755 --from=publisher /source/efbundle .
+COPY --from=publisher /source/src/DataLoader/appsettings.json .
 
 ENTRYPOINT ["./efbundle"]

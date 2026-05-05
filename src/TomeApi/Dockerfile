@@ -1,8 +1,4 @@
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
-USER $APP_UID
-EXPOSE 8080
-
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0-noble AS builder
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /source
 
@@ -19,7 +15,7 @@ COPY src/ src/
 
 RUN dotnet build src/TomeApi/TomeApi.csproj -c $BUILD_CONFIGURATION --no-restore
 
-FROM build AS publish
+FROM builder AS publisher
 ARG BUILD_CONFIGURATION=Release
 RUN dotnet publish src/TomeApi/TomeApi.csproj \
     -c $BUILD_CONFIGURATION \
@@ -27,8 +23,8 @@ RUN dotnet publish src/TomeApi/TomeApi.csproj \
     -o /app/publish \
     /p:UseAppHost=false
 
-FROM base AS final
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled-extra AS runner
 WORKDIR /app
-COPY --from=publish /app/publish .
+COPY --from=publisher /app/publish .
 
 ENTRYPOINT ["dotnet", "VictorFrye.Arcanum.TomeApi.dll"]
