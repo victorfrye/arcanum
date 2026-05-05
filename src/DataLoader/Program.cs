@@ -5,6 +5,8 @@ using VictorFrye.Arcanum.ServiceDefaults;
 var builder = Host.CreateApplicationBuilder(args);
 
 builder.AddServiceDefaults();
+builder.Services.AddOpenTelemetry()
+    .WithTracing(tracing => tracing.AddSource(DataLoaderWorker.ActivitySourceName));
 
 builder.AddNpgsqlDbContext<TomesDbContext>("arcanum-db");
 builder.Services.AddHostedService<DataLoaderWorker>();
