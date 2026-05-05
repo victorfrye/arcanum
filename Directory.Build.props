@@ -1,0 +1,11 @@
+<Project>
+
+  <PropertyGroup>
+    <!-- Suppress MSB3277: Npgsql 9.0.4 carries a transitive hard-reference to
+         Microsoft.EntityFrameworkCore.Relational 9.0.1 while we explicitly
+         target 9.0.5. MSBuild resolves to the higher version at runtime; the
+         warning is cosmetic. -->
+    <MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);MSB3277</MSBuildWarningsAsMessages>
+  </PropertyGroup>
+
+</Project>

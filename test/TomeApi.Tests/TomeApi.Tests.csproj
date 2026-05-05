@@ -6,6 +6,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <IsPackable>false</IsPackable>
 
+    <NoWarn>$(NoWarn);xUnit1051</NoWarn>
+
     <AssemblyName>VictorFrye.Arcanum.TomeApi.Tests</AssemblyName>
     <RootNamespace>VictorFrye.Arcanum.TomeApi.Tests</RootNamespace>
   </PropertyGroup>
