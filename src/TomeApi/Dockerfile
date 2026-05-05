@@ -1,3 +1,6 @@
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled-extra AS base
+USER $APP_UID
+
 FROM mcr.microsoft.com/dotnet/sdk:10.0-noble AS builder
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /source
@@ -23,7 +26,7 @@ RUN dotnet publish src/TomeApi/TomeApi.csproj \
     -o /app/publish \
     /p:UseAppHost=false
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled-extra AS runner
+FROM base AS runner
 WORKDIR /app
 COPY --from=publisher /app/publish .
 

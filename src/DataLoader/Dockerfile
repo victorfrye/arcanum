@@ -1,3 +1,5 @@
+FROM mcr.microsoft.com/dotnet/runtime:10.0-noble-chiseled-extra AS base
+
 FROM mcr.microsoft.com/dotnet/sdk:10.0-noble AS builder
 WORKDIR /source
 
@@ -29,7 +31,7 @@ RUN dotnet ef migrations bundle \
     --startup-project src/DataLoader \
     --context TomesDbContext
 
-FROM mcr.microsoft.com/dotnet/runtime:10.0-noble-chiseled-extra AS runner
+FROM base AS runner
 WORKDIR /app
 
 COPY --chmod=755 --from=publisher /source/efbundle .
