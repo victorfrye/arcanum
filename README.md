@@ -12,9 +12,32 @@ A .NET 10 + Aspire 13 playground demonstrating three EF Core patterns with a fan
 
 - **AppHost** — Aspire orchestration host
 - **ServiceDefaults** — Shared Aspire service defaults
-- **Core** — Domain entities (`Tome`, `Spell`, `Creature`, `Artifact`), `TomesDbContext`, and EF Core migrations
+- **Core** — Domain entities (`Tome`, `Spell`, `Creature`, `Artifact`, `Lore`), `TomesDbContext`, and EF Core migrations
 - **TomeApi** — Minimal API for managing tomes (CRUD)
 - **DataLoader** — Hosted worker that applies migrations and seeds data; publishes as an EF Bundle container
+
+## Container Images
+
+Both projects use [Ubuntu Noble Chiseled (distroless)](https://devblogs.microsoft.com/dotnet/dotnet-6-is-now-in-ubuntu-2204/#chiseled-ubuntu-containers) runner images from MCR and a full `sdk:10.0-noble` builder image. Dockerfiles follow a `base` → `builder` → `publisher` → `runner` stage pattern.
+
+| Project | Runner Image |
+|---------|-------------|
+| `TomeApi` | `mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled-extra` |
+| `DataLoader` (efbundle) | `mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled-extra` |
+
+### Why does DataLoader use the ASP.NET Core runtime image?
+
+The `dotnet ef migrations bundle` command builds a self-contained executable whose runtime requirements are determined by the **full transitive dependency graph of the startup project** — not just the migration logic itself.
+
+`DataLoader` references `ServiceDefaults`, which declares:
+
+```xml
+<FrameworkReference Include="Microsoft.AspNetCore.App" />
+```
+
+and pulls in `OpenTelemetry.Instrumentation.AspNetCore`, `Microsoft.AspNetCore.Diagnostics.HealthChecks`, and related ASP.NET Core assemblies. Those assemblies are baked into the efbundle and must be resolvable at runtime. Using the base `dotnet/runtime` image would result in `FileNotFoundException` on those assemblies when the bundle starts.
+
+> **Rule of thumb:** the efbundle runner image must match or exceed the runtime requirements of the startup project — if the startup project touches `Microsoft.AspNetCore.App`, you need `dotnet/aspnet`, not `dotnet/runtime`.
 
 ## Prerequisites
 
