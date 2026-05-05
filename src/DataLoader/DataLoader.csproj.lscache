@@ -54,13 +54,12 @@ TemporaryDependencyNodeTargetIdentifier=net10.0
 /warnaserror+:NU1605,SYSLIB0011
 
 [sourceFiles]
-MigrationWorker.cs
+DataLoaderWorker.cs
 obj/Debug/net10.0/
  .NETCoreApp,Version=v10.0.AssemblyAttributes.cs
  DataLoader.AssemblyInfo.cs
  DataLoader.GlobalUsings.g.cs
 Program.cs
-SeedWorker.cs
 
 [metadataReferences]
 ../

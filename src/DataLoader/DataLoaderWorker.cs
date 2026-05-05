@@ -4,14 +4,27 @@ using VictorFrye.Arcanum.Core.Tomes;
 
 namespace VictorFrye.Arcanum.DataLoader;
 
-public class SeedWorker(IServiceProvider serviceProvider, ILogger<SeedWorker> logger) : BackgroundService
+public class DataLoaderWorker(IServiceProvider serviceProvider, ILogger<DataLoaderWorker> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         using var scope = serviceProvider.CreateScope();
-        var dbContext = scope.ServiceProvider.GetRequiredService<TomesDbContext>();
+        var db = scope.ServiceProvider.GetRequiredService<TomesDbContext>();
 
-        if (await dbContext.Tomes.AnyAsync(stoppingToken))
+        await MigrateAsync(db, stoppingToken);
+        await SeedAsync(db, stoppingToken);
+    }
+
+    private async Task MigrateAsync(TomesDbContext db, CancellationToken stoppingToken)
+    {
+        logger.LogInformation("Applying EF Core migrations...");
+        await db.Database.MigrateAsync(stoppingToken);
+        logger.LogInformation("Migrations applied successfully.");
+    }
+
+    private async Task SeedAsync(TomesDbContext db, CancellationToken stoppingToken)
+    {
+        if (await db.Tomes.AnyAsync(stoppingToken))
         {
             logger.LogInformation("Database already seeded. Skipping.");
             return;
@@ -19,7 +32,7 @@ public class SeedWorker(IServiceProvider serviceProvider, ILogger<SeedWorker> lo
 
         logger.LogInformation("Seeding The Arcanum with forbidden knowledge...");
 
-        dbContext.Tomes.AddRange(
+        db.Tomes.AddRange(
             new Tome
             {
                 Title = "Grimoire of the Void",
@@ -55,7 +68,7 @@ public class SeedWorker(IServiceProvider serviceProvider, ILogger<SeedWorker> lo
             }
         );
 
-        await dbContext.SaveChangesAsync(stoppingToken);
+        await db.SaveChangesAsync(stoppingToken);
 
         logger.LogInformation("Seeding complete. The Arcanum awakens.");
     }

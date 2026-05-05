@@ -7,8 +7,7 @@ var builder = Host.CreateApplicationBuilder(args);
 builder.AddServiceDefaults();
 
 builder.AddNpgsqlDbContext<TomesDbContext>("arcanum-db");
-builder.Services.AddHostedService<MigrationWorker>();
-builder.Services.AddHostedService<SeedWorker>();
+builder.Services.AddHostedService<DataLoaderWorker>();
 
 var host = builder.Build();
 host.Run();
