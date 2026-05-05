@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-using VictorFrye.Arcanum.Core.Data;
-using VictorFrye.Arcanum.Core.Entities;
+using VictorFrye.Arcanum.Core.Tomes;
 
 namespace VictorFrye.Arcanum.DataLoader;
 

@@ -6,8 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 
-using VictorFrye.Arcanum.Core.Data;
-using VictorFrye.Arcanum.Core.Entities;
+using VictorFrye.Arcanum.Core.Tomes;
 
 using Xunit;
 
@@ -28,10 +27,12 @@ public class TomesEndpointsTests : IClassFixture<WebApplicationFactory<Program>>
         {
             builder.ConfigureServices(services =>
             {
-                // Remove all DbContext option registrations (including provider-specific IDbContextOptionsConfiguration<T>)
+                // Remove all services involving TomesDbContext (context, options, pool, lease, provider config, etc.)
+                // AddNpgsqlDbContext uses AddDbContextPool, so we need to clear pool and the pooled context registration too.
                 var toRemove = services
-                    .Where(d => d.ServiceType == typeof(DbContextOptions<TomesDbContext>)
-                             || d.ServiceType == typeof(IDbContextOptionsConfiguration<TomesDbContext>))
+                    .Where(d => d.ServiceType == typeof(TomesDbContext)
+                             || (d.ServiceType.IsGenericType && d.ServiceType.GenericTypeArguments.Contains(typeof(TomesDbContext)))
+                             || (d.ImplementationType?.IsGenericType == true && d.ImplementationType.GenericTypeArguments.Contains(typeof(TomesDbContext))))
                     .ToList();
                 foreach (var d in toRemove) services.Remove(d);
 

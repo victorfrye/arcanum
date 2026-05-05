@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 
-namespace VictorFrye.Arcanum.Core.Data;
+namespace VictorFrye.Arcanum.Core.Tomes;
 
 public class TomesDbContextFactory : IDesignTimeDbContextFactory<TomesDbContext>
 {

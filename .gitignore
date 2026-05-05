@@ -431,3 +431,6 @@ FodyWeavers.xsd
 **/Migrations/**/*.Designer.cs
 .aspire/
 aspire.config.json
+
+# Language server cache
+*.lscache

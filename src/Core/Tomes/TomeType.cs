@@ -1,4 +1,4 @@
-namespace VictorFrye.Arcanum.Core.Entities;
+namespace VictorFrye.Arcanum.Core.Tomes;
 
 public enum TomeType
 {

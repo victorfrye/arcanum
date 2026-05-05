@@ -1,16 +1,13 @@
-using VictorFrye.Arcanum.Core.DependencyInjection;
+using VictorFrye.Arcanum.Core.Tomes;
 using VictorFrye.Arcanum.ServiceDefaults;
-using VictorFrye.Arcanum.TomeApi.Endpoints;
+using VictorFrye.Arcanum.TomeApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
 builder.Services.AddOpenApi();
 
-var connectionString = builder.Configuration.GetConnectionString("arcanum-db")
-    ?? "Host=localhost;Database=arcanum;Username=postgres;Password=postgres";
-
-builder.Services.AddArcanumCore(connectionString);
+builder.AddNpgsqlDbContext<TomesDbContext>("arcanum-db");
 
 var app = builder.Build();
 
