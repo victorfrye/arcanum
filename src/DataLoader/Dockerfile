@@ -8,7 +8,6 @@ COPY nuget.config .
 
 COPY src/Core/*.csproj src/Core/
 COPY src/DataLoader/*.csproj src/DataLoader/
-COPY src/TomeApi/*.csproj src/TomeApi/
 COPY src/ServiceDefaults/*.csproj src/ServiceDefaults/
 
 ENV PATH="$PATH:/root/.dotnet/tools"
@@ -16,7 +15,7 @@ RUN dotnet tool install --global dotnet-ef
 
 RUN dotnet restore src/DataLoader/DataLoader.csproj
 
-COPY src/ src/
+COPY . .
 
 RUN dotnet build src/DataLoader/DataLoader.csproj -c Release --no-restore
 
