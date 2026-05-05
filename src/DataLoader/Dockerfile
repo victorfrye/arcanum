@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/dotnet/runtime:10.0-noble-chiseled-extra AS base
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled-extra AS base
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0-noble AS builder
 WORKDIR /source
