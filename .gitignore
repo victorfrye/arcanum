@@ -432,5 +432,3 @@ FodyWeavers.xsd
 .aspire/
 aspire.config.json
 
-# Language server cache
-*.lscache
