@@ -65,6 +65,7 @@ obj/Debug/net10.0/
 Tomes/
  Artifact.cs
  Creature.cs
+ Lore.cs
  Spell.cs
  Tome.cs
  TomesDbContext.cs

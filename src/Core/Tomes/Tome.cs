@@ -20,4 +20,5 @@ public record Tome
     public ICollection<Spell> Spells { get; set; } = [];
     public ICollection<Creature> Creatures { get; set; } = [];
     public ICollection<Artifact> Artifacts { get; set; } = [];
+    public ICollection<Lore> Lores { get; set; } = [];
 }

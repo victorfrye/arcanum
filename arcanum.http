@@ -1,0 +1,63 @@
+### Arcanum HTTP Requests
+### Find the TomeApi URL in the Aspire Dashboard after running: dotnet run --project src/AppHost
+
+@baseUrl = http://localhost:5000
+
+### ── Tomes ─────────────────────────────────────────────────────
+
+### Create a Spellbook
+# @name createSpellbook
+POST {{baseUrl}}/tomes
+Content-Type: application/json
+
+{
+  "title": "Tome of Arcane Secrets",
+  "type": 0,
+  "description": "A worn grimoire filled with annotations in an ancient script."
+}
+
+### Create a Bestiary
+# @name createBestiary
+POST {{baseUrl}}/tomes
+Content-Type: application/json
+
+{
+  "title": "Field Guide to Shadowfell Creatures",
+  "type": 1,
+  "description": "Illustrated accounts of the creatures that stalk the plane of shadow."
+}
+
+### Create a Logbook
+# @name createLogbook
+POST {{baseUrl}}/tomes
+Content-Type: application/json
+
+{
+  "title": "Chronicles of the Wandering Mage",
+  "type": 2,
+  "description": "Personal journal of an archmage's decades-long journey across the realms."
+}
+
+### Get all Tomes
+GET {{baseUrl}}/tomes
+
+### Get a Tome by ID  (replace with an ID from the create response above)
+@tomeId = 00000000-0000-0000-0000-000000000000
+
+GET {{baseUrl}}/tomes/{{tomeId}}
+
+### Update a Tome
+PUT {{baseUrl}}/tomes/{{tomeId}}
+Content-Type: application/json
+
+{
+  "title": "Tome of Arcane Secrets — Revised Edition",
+  "type": 0,
+  "description": "A second printing with corrections and a new chapter on counterspells."
+}
+
+### Delete a Tome
+DELETE {{baseUrl}}/tomes/{{tomeId}}
+
+### Get all Tomes (verify deletion)
+GET {{baseUrl}}/tomes

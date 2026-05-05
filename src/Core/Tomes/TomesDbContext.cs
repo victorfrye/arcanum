@@ -8,4 +8,5 @@ public class TomesDbContext(DbContextOptions<TomesDbContext> options) : DbContex
     public DbSet<Spell> Spells => Set<Spell>();
     public DbSet<Creature> Creatures => Set<Creature>();
     public DbSet<Artifact> Artifacts => Set<Artifact>();
+    public DbSet<Lore> Lores => Set<Lore>();
 }
