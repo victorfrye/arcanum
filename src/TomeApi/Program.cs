@@ -20,6 +20,6 @@ if (app.Environment.IsDevelopment())
 
 app.MapTomesEndpoints();
 
-app.Run();
+await app.RunAsync();
 
 public partial class Program { }

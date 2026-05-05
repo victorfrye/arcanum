@@ -12,4 +12,4 @@ builder.AddNpgsqlDbContext<TomesDbContext>("arcanum-db");
 builder.Services.AddHostedService<DataLoaderWorker>();
 
 var host = builder.Build();
-host.Run();
+await host.RunAsync();

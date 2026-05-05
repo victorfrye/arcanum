@@ -1,10 +1,6 @@
 using System.Diagnostics;
 
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Storage;
-
-using OpenTelemetry.Trace;
 
 using VictorFrye.Arcanum.Core.Tomes;
 
@@ -16,11 +12,11 @@ public class DataLoaderWorker(
     ILogger<DataLoaderWorker> logger) : BackgroundService
 {
     public const string ActivitySourceName = "Migrations";
-    private static readonly ActivitySource s_activitySource = new(ActivitySourceName);
+    private static readonly ActivitySource ActivitySource = new(ActivitySourceName);
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        using var activity = s_activitySource.StartActivity("Migrating database", ActivityKind.Client);
+        using var activity = ActivitySource.StartActivity("Migrating database", ActivityKind.Client);
 
         try
         {
@@ -44,10 +40,7 @@ public class DataLoaderWorker(
         logger.LogInformation("Applying EF Core migrations...");
 
         var strategy = db.Database.CreateExecutionStrategy();
-        await strategy.ExecuteAsync(async () =>
-        {
-            await db.Database.MigrateAsync(stoppingToken);
-        });
+        await strategy.ExecuteAsync(async () => await db.Database.MigrateAsync(stoppingToken));
 
         logger.LogInformation("Migrations applied successfully.");
     }
