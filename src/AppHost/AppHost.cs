@@ -6,34 +6,22 @@ var builder = DistributedApplication.CreateBuilder(args);
 var db = builder.AddPostgres("arcanum-db")
     .WithPgAdmin();
 
-// Demo #1 + #3: In development, the DataLoader project applies migrations and seeds data.
-// In publish mode, swap to the EF Bundle Dockerfile — a self-contained efbundle container.
+// Demo #1 + #3: DataLoader applies migrations and seeds data in development.
+// PublishAsDockerfile swaps in the EF Bundle Dockerfile as a self-contained efbundle container at publish time.
 // https://aspire.dev/integrations/databases/efcore/migrations/#option-1-separate-migration-services-recommended
 // https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/applying#bundles
-if (builder.ExecutionContext.IsPublishMode)
-{
-    var dataLoader = builder.AddDockerfile("data-loader", "src/DataLoader")
-        .WithReference(db)
-        .WaitFor(db);
+var dataLoader = builder.AddProject<Projects.DataLoader>("data-loader")
+    .WithReference(db)
+    .WaitFor(db)
+    .PublishAsDockerFile();
 
-    builder.AddProject<Projects.TomeApi>("tome-api")
-        .WithReference(db)
-        .WaitForCompletion(dataLoader)
-        .WithHttpHealthCheck("/alive");
-}
-else
-{
-    var dataLoader = builder.AddProject<Projects.DataLoader>("data-loader")
-        .WithReference(db)
-        .WaitFor(db);
+builder.AddProject<Projects.TomeApi>("tome-api")
+    .WithReference(db)
+    .WaitForCompletion(dataLoader)
+    .WithHttpHealthCheck("/alive");
 
-    builder.AddProject<Projects.TomeApi>("tome-api")
-        .WithReference(db)
-        .WaitForCompletion(dataLoader)
-        .WithHttpHealthCheck("/alive");
-
-    // Demo #2: Custom dashboard command using IInteractionService to add a new EF Core migration
-    dataLoader.WithCommand(
+// Demo #2: Custom dashboard command using IInteractionService to add a new EF Core migration
+dataLoader.WithCommand(
         name: "add-migration",
         displayName: "Add Migration",
         executeCommand: async context =>
@@ -98,6 +86,5 @@ else
             IconVariant = IconVariant.Filled,
             IsHighlighted = true
         });
-}
 
 await builder.Build().RunAsync();
