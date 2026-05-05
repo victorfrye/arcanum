@@ -12,7 +12,7 @@ var db = builder.AddPostgres("arcanum-db")
 // https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/applying#bundles
 if (builder.ExecutionContext.IsPublishMode)
 {
-    var dataLoader = builder.AddDockerfile("data-loader", "src/DataBundle")
+    var dataLoader = builder.AddDockerfile("data-loader", "src/DataLoader")
         .WithReference(db)
         .WaitFor(db);
 
